@@ -25,10 +25,11 @@ jobs:
             bin_path: target/release/teleprompter-rs.exe
 
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          fetch-tags: true
+      - name: Checkout SHA-256 repository
+        shell: bash
+        run: |
+          git clone --depth 1 --branch "${{ github.ref_name }}" \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" .
 
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
