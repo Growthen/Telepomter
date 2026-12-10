@@ -2,6 +2,7 @@ use eframe::egui;
 
 use crate::fonts::FontOption;
 use crate::state::{Screen, TeleprompterState};
+use crate::ui::build_script_layout_job;
 
 pub fn show(ctx: &egui::Context, state: &mut TeleprompterState, fonts: &[FontOption]) {
     egui::TopBottomPanel::top("prompter_bar")
@@ -94,10 +95,7 @@ pub fn show(ctx: &egui::Context, state: &mut TeleprompterState, fonts: &[FontOpt
         return;
     }
 
-    let family = fonts
-        .get(state.selected_font)
-        .map(|f| f.family.clone())
-        .unwrap_or(egui::FontFamily::Proportional);
+    let selected_font = fonts.get(state.selected_font);
 
     let (bg_color, text_color) = if state.dark_mode {
         (
@@ -134,11 +132,15 @@ pub fn show(ctx: &egui::Context, state: &mut TeleprompterState, fonts: &[FontOpt
                         ui.add_space(left_pad);
                         ui.vertical(|ui| {
                             ui.set_width(col_w);
-                            ui.label(
-                                egui::RichText::new(&state.script)
-                                    .font(egui::FontId::new(state.font_size, family))
-                                    .color(text_color),
+                            let job = build_script_layout_job(
+                                &state.script,
+                                &state.style_runs,
+                                state.font_size,
+                                selected_font,
+                                text_color,
+                                col_w,
                             );
+                            ui.label(job);
                         });
                     });
                     // Trailing space lets the final lines scroll through the center zone.

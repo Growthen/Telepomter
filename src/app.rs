@@ -54,6 +54,19 @@ impl TeleprompterApp {
             if let Some(width) = storage.get_string("text_width_pct").and_then(|s| s.parse().ok()) {
                 state.set_text_width_pct(width);
             }
+            if let Some(runs) = storage.get_string("style_runs") {
+                state.load_style_runs(&runs);
+            }
+            if let Some(hex) = storage.get_string("highlight_color")
+                && hex.len() == 6
+                && let (Ok(r), Ok(g), Ok(b)) = (
+                    u8::from_str_radix(&hex[0..2], 16),
+                    u8::from_str_radix(&hex[2..4], 16),
+                    u8::from_str_radix(&hex[4..6], 16),
+                )
+            {
+                state.highlight_color = [r, g, b];
+            }
         }
 
         apply_theme(&cc.egui_ctx, state.dark_mode);
@@ -98,6 +111,9 @@ impl eframe::App for TeleprompterApp {
         storage.set_string("dark_mode", self.state.dark_mode.to_string());
         storage.set_string("adhd_mode", self.state.adhd_mode.to_string());
         storage.set_string("text_width_pct", self.state.text_width_pct.to_string());
+        storage.set_string("style_runs", self.state.serialize_style_runs());
+        let [hr, hg, hb] = self.state.highlight_color;
+        storage.set_string("highlight_color", format!("{hr:02X}{hg:02X}{hb:02X}"));
         let custom_fonts = self
             .state
             .custom_font_paths
