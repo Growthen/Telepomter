@@ -70,10 +70,6 @@ impl TeleprompterApp {
         }
 
         apply_theme(&cc.egui_ctx, state.dark_mode);
-        cc.egui_ctx.style_mut(|style| {
-            style.spacing.item_spacing = egui::vec2(8.0, 8.0);
-            style.spacing.button_padding = egui::vec2(10.0, 6.0);
-        });
 
         let applied_dark_mode = state.dark_mode;
         Self {
@@ -85,21 +81,61 @@ impl TeleprompterApp {
 }
 
 fn apply_theme(ctx: &egui::Context, dark_mode: bool) {
+    let p = crate::ui::Palette::for_mode(dark_mode);
+    let r = egui::CornerRadius::same(crate::ui::RADIUS_CONTROL as u8);
+
     let mut visuals = if dark_mode {
-        let mut v = egui::Visuals::dark();
-        v.panel_fill = egui::Color32::from_rgb(18, 20, 26);
-        v.window_fill = egui::Color32::from_rgb(18, 20, 26);
-        v.extreme_bg_color = egui::Color32::from_rgb(12, 14, 18);
-        v
+        egui::Visuals::dark()
     } else {
-        let mut v = egui::Visuals::light();
-        v.panel_fill = egui::Color32::from_rgb(244, 246, 250);
-        v.window_fill = egui::Color32::from_rgb(244, 246, 250);
-        v.extreme_bg_color = egui::Color32::WHITE;
-        v
+        egui::Visuals::light()
     };
-    visuals.selection.bg_fill = egui::Color32::from_rgb(37, 99, 235);
+
+    visuals.panel_fill = p.bg_canvas;
+    visuals.window_fill = p.bg_surface;
+    visuals.window_stroke = egui::Stroke::new(1.0_f32, p.border);
+    visuals.window_corner_radius = egui::CornerRadius::same(crate::ui::RADIUS_OUTER as u8);
+    visuals.extreme_bg_color = p.bg_surface;
+    visuals.faint_bg_color = p.bg_surface_subtle;
+    visuals.override_text_color = Some(p.ink);
+    visuals.selection.bg_fill = p.accent.gamma_multiply(0.45);
+    visuals.selection.stroke = egui::Stroke::new(1.0_f32, p.accent);
+
+    visuals.widgets.noninteractive.bg_fill = p.bg_canvas;
+    visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, p.border);
+    visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0_f32, p.ink_muted);
+    visuals.widgets.noninteractive.corner_radius = r;
+
+    visuals.widgets.inactive.bg_fill = p.bg_surface;
+    visuals.widgets.inactive.weak_bg_fill = p.bg_surface;
+    visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0_f32, p.border);
+    visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0_f32, p.ink);
+    visuals.widgets.inactive.corner_radius = r;
+
+    visuals.widgets.hovered.bg_fill = p.bg_surface_subtle;
+    visuals.widgets.hovered.weak_bg_fill = p.bg_surface_subtle;
+    visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0_f32, p.border_strong);
+    visuals.widgets.hovered.fg_stroke = egui::Stroke::new(1.0_f32, p.ink);
+    visuals.widgets.hovered.corner_radius = r;
+
+    visuals.widgets.active.bg_fill = p.bg_surface_subtle;
+    visuals.widgets.active.weak_bg_fill = p.bg_surface_subtle;
+    visuals.widgets.active.bg_stroke = egui::Stroke::new(1.0_f32, p.accent);
+    visuals.widgets.active.fg_stroke = egui::Stroke::new(1.0_f32, p.ink);
+    visuals.widgets.active.corner_radius = r;
+
+    visuals.widgets.open.bg_fill = p.bg_surface_subtle;
+    visuals.widgets.open.weak_bg_fill = p.bg_surface_subtle;
+    visuals.widgets.open.bg_stroke = egui::Stroke::new(1.0_f32, p.accent);
+    visuals.widgets.open.fg_stroke = egui::Stroke::new(1.0_f32, p.ink);
+    visuals.widgets.open.corner_radius = r;
+
     ctx.set_visuals(visuals);
+    ctx.style_mut(|style| {
+        style.spacing.item_spacing = egui::vec2(8.0, 8.0);
+        style.spacing.button_padding = egui::vec2(10.0, 6.0);
+        style.spacing.scroll.floating = true;
+        style.spacing.scroll.bar_width = 7.0;
+    });
 }
 
 impl eframe::App for TeleprompterApp {
